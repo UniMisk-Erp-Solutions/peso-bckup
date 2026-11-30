@@ -108,3 +108,21 @@ describe("CAPTCHA wiring (DOC-168)", () => {
     expect(csp).toMatch(/frame-src[^"]*https:\/\/challenges\.cloudflare\.com/);
   });
 });
+
+describe("CAPTCHA placement (login page)", () => {
+  const auth = read("src/pages/Auth.tsx");
+
+  it("renders the widget under the Privacy / Terms / Data Rights links, outside the form", () => {
+    const footer = auth.indexOf("Data Rights</Link>");
+    const widget = auth.indexOf("<AuthTurnstile");
+    const formEnd = auth.indexOf("</form>");
+    expect(footer).toBeGreaterThan(-1);
+    expect(widget).toBeGreaterThan(footer);
+    expect(widget).toBeGreaterThan(formEnd);
+    expect(auth.match(/<AuthTurnstile/g)?.length).toBe(1);
+  });
+
+  it("the Sign In button still requires the CAPTCHA token", () => {
+    expect(auth).toMatch(/disabled=\{signInDisabled \|\| \(isTurnstileConfigured\(\) && !captchaToken\)\}/);
+  });
+});

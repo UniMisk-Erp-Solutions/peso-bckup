@@ -469,11 +469,6 @@ export default function Auth() {
               </div>
             </div>
 
-            <AuthTurnstile
-              resetKey={turnstileResetKey}
-              onToken={setCaptchaToken}
-              onExpire={() => setCaptchaToken("")}
-            />
             <Button
               type="submit"
               className="w-full"
@@ -503,6 +498,15 @@ export default function Auth() {
         <span aria-hidden="true">·</span>
         <Link to="/legal/data-rights" className="hover:text-muted-foreground hover:underline">Data Rights</Link>
       </p>
+      {/* CAPTCHA sits under the footer links, outside the form: the token lives in state, so the
+          Sign In button still requires it. */}
+      <div className="mt-4">
+        <AuthTurnstile
+          resetKey={turnstileResetKey}
+          onToken={setCaptchaToken}
+          onExpire={() => setCaptchaToken("")}
+        />
+      </div>
       </div>
     </div>
   );

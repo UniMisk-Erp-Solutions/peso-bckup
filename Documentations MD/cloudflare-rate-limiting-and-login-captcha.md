@@ -96,3 +96,4 @@ None. (The per-ID and per-company limits already exist in `get_employee_auth_ema
 |------|----------|--------|-------|
 | 2026-11-27 | 1.0 | Claude Code | Code ready and tested; Cloudflare/Turnstile/Coolify steps documented, awaiting owner keys |
 | 2026-11-30 | 1.1 | Claude Code | Owner created the Turnstile widget and set the site key on the backup site (live bundle contains it; login page shows the Cloudflare check). GoTrue `GOTRUE_SECURITY_CAPTCHA_ENABLED=true`, provider `turnstile`, secret set on the backup auth service (secret not recorded here). Cloudflare per-IP rules not created yet. Note: if a Turnstile secret was ever committed to git, rotate it in Cloudflare. |
+| 2026-11-30 | 1.2 | Claude Code | Login page layout: the Turnstile widget now sits under the Privacy Policy / Terms / Data Rights links instead of between the password field and Sign In. Sign In still requires the token. UI placement only. |
