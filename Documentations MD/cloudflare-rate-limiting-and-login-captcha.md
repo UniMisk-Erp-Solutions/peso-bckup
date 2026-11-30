@@ -1,8 +1,8 @@
 # Cloudflare rate limiting + login CAPTCHA (Turnstile)
 
 **Doc ID:** DOC-168  
-**Status:** in progress (code ready; Cloudflare and Coolify settings pending, need owner keys)  
-**Last updated:** 2026-11-27  
+**Status:** in progress (Turnstile widget + GoTrue server-side CAPTCHA configured on the backup; Cloudflare rate-limit rules still pending)  
+**Last updated:** 2026-11-30  
 **Owner / area:** Security, sign-in, Cloudflare, Supabase Auth (GoTrue)  
 
 ---
@@ -95,3 +95,4 @@ None. (The per-ID and per-company limits already exist in `get_employee_auth_ema
 | Date | Revision | Author | Notes |
 |------|----------|--------|-------|
 | 2026-11-27 | 1.0 | Claude Code | Code ready and tested; Cloudflare/Turnstile/Coolify steps documented, awaiting owner keys |
+| 2026-11-30 | 1.1 | Claude Code | Owner created the Turnstile widget and set the site key on the backup site (live bundle contains it; login page shows the Cloudflare check). GoTrue `GOTRUE_SECURITY_CAPTCHA_ENABLED=true`, provider `turnstile`, secret set on the backup auth service (secret not recorded here). Cloudflare per-IP rules not created yet. Note: if a Turnstile secret was ever committed to git, rotate it in Cloudflare. |
