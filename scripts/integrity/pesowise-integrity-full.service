@@ -1,0 +1,12 @@
+[Unit]
+Description=PesoBackup financial integrity check (full)
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pesowise-integrity full
+# exit 2 means "findings", which the verifier has already alerted on; exit 1 means it could not check
+SuccessExitStatus=2
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=1800

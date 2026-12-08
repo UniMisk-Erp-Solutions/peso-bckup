@@ -1,0 +1,114 @@
+
+===== setup
+PASS  migration applies and baselines existing records               445072 events, 303 MB, 96 s
+PASS  migration changes no financial row                             
+PASS  second apply is refused                                        
+PASS  verified baseline: init signs a checkpoint with no findings    rows=445072 events=445072 67.7s []
+PASS  signing key is private to its owner                            
+
+===== functional
+PASS  every app flow behaves the same before and after               46 steps, 42 ok, 4 refused
+{
+ "employee_cannot_set_own_balance": "error: you can change your name, language and notification settings; other profile fields are managed by an administrator",
+ "employee_cannot_approve": "error: Only managers or administrators can approve expenses",
+ "other_org_admin_cannot_approve": "error: Only managers or administrators can approve expenses",
+ "other_org_admin_cannot_add_funds": "error: Target user is not an active member of your organization"
+}
+PASS  approvals, credits, transfers, returns and Tally import all succeeded 1 imported from Tally
+PASS  balances, expenses and money history are identical             
+PASS  no false alarm after legitimate activity (quick)               [[], '', []]
+PASS  no false alarm after legitimate activity (full)                rows=445115 events=445207 64.4s []
+PASS  a rolled-back change leaves no ledger entry                    
+PASS  each ledger entry sits in its own organization's chain         
+PASS  anon cannot read the ledger                                    
+PASS  authenticated cannot read the ledger                           
+PASS  service_role cannot read the ledger                            
+PASS  API roles cannot write attestations or alerts                  
+
+===== tamper
+PASS  clean starting state for tamper scenarios                      []
+PASS  detects: direct SQL change of an approved amount               quick found ['approved_amount_changed', 'direct_database_write']
+PASS    verifier changed no financial record                         
+PASS  detects: direct SQL balance manipulation                       quick found ['direct_database_write', 'unexplained_balance_change']
+PASS    verifier changed no financial record                         
+PASS  detects: balance edited through the API by an admin, no money record quick found ['unexplained_balance_change']
+PASS    verifier changed no financial record                         
+PASS  detects: edit with capture bypassed, then re-enabled           full found ['row_modified_outside_ledger']
+PASS    verifier changed no financial record                         
+PASS  detects: balance edit with capture bypassed                    full found ['row_modified_outside_ledger']
+PASS    verifier changed no financial record                         
+PASS  detects: deleted transaction, capture on                       quick found ['direct_database_write', 'financial_history_rewritten']
+PASS    verifier changed no financial record                         
+PASS  detects: deleted transaction, capture bypassed                 full found ['row_deleted_outside_ledger']
+PASS    verifier changed no financial record                         
+PASS  detects: forged money record, capture bypassed                 full found ['unrecorded_row']
+PASS    verifier changed no financial record                         
+PASS  detects: ledger entry altered                                  full found ['chain_broken']
+PASS    verifier changed no financial record                         
+PASS  detects: row changed AND all later hashes recalculated         full found ['checkpoint_mismatch']
+PASS    verifier changed no financial record                         
+PASS  detects: newest ledger entries removed (rollback of history)   quick found ['ledger_truncated']
+PASS    verifier changed no financial record                         
+PASS  detects: capture trigger left disabled                         quick found ['capture_disabled', 'integrity_config_changed']
+PASS    verifier changed no financial record                         
+PASS  detects: capture function replaced with a no-op                quick found ['integrity_config_changed']
+PASS    verifier changed no financial record                         
+PASS  detects: financial table truncated                             full found ['direct_database_write', 'row_deleted_outside_ledger', 'table_truncated']
+PASS    verifier changed no financial record                         
+PASS  detects: role escalation written directly                      quick found ['direct_database_write']
+PASS    verifier changed no financial record                         
+PASS  detects: replica-mode UPDATE (disguised as an import)          quick found ['approved_amount_changed', 'direct_database_write']
+PASS    verifier changed no financial record                         
+PASS  site-sync style insert is recorded and raises no alarm         []
+PASS  in-app alert reaches only the affected organisation's admins   notifications=2 other-org=0 non-admin=0
+PASS  alert message carries no amounts or names                      
+PASS  alert email is sent                                            1 message(s) at local test mail sink
+PASS  the same finding is not alerted twice                          
+PASS  ledger refuses UPDATE even for the superuser                   
+PASS  ledger refuses DELETE even for the superuser                   
+PASS  ledger refuses TRUNCATE even for the superuser                 
+PASS  ledger refuses writes from the postgres role                   
+PASS  detects: checkpoint log edited                                 ['checkpoint_log_tampered']
+PASS  detects: checkpoint log truncated                              ['checkpoint_log_tampered']
+PASS  a removed checkpoint log is an error, not a fresh start        verifier failed: not initialised (no readable checkpoint). Run 'init' once; if it was initialised before, the checkpoint
+PASS  receipt baseline records every stored object                   48056 attested (this copy holds no file bytes, recorded as pre-existing missing) []
+PASS  new receipts are fingerprinted within one quick run            [{'attested': 3, 'rechecked': 0, 'errors': 0}, []]
+PASS  detects: receipt bytes altered in storage                      ['receipt_content_altered', 'receipt_missing']
+PASS  detects: receipt file removed from storage                     ['receipt_content_altered', 'receipt_missing']
+PASS  detects: receipt replaced through the storage service          ['receipt_replaced']
+PASS  a file still being copied is not reported lost                 []
+PASS  a file still missing after the grace period is reported        ['receipt_missing']
+
+===== concurrency
+PASS  2000 concurrent credits from 20 clients, no failures           2000/2000, 173 tps 
+PASS  balances equal the sum of the concurrent credits               ledger rows +2000, balances +2000.00
+PASS  2000 concurrent inserts, no failures                           2000/2000
+PASS  960 overlapping multi-organization transactions, no deadlock   ['960/960', '']
+PASS  no unsealed entries and no gaps in any chain                   
+PASS  full verification clean after the load                         ['direct_database_write'] (bench drafts are written by psql, so direct_database_write is expected)
+
+===== restore
+PASS  a backup taken with the ledger restores with identical money data 0 pg_restore error lines
+PASS  restored database verifies against the signed checkpoints      events=445207 rows=445115 []
+PASS  capture still works after restore                              
+PASS  detects: database rolled back to an older backup               ['ledger_truncated']
+
+===== perf
+
+operation (median)       clients     without ms        with ms
+add funds RPC                  1           3.49           6.13
+add funds RPC                 10          25.39          41.86
+expense insert                 1           2.38           3.42
+expense insert                10           7.13          20.84
+2000-row bulk update           1       14678.42       16559.93
+
+===== rollback
+PASS  rollback removes every capture trigger                         
+PASS  rollback keeps the ledger as evidence                          
+PASS  rollback changes no financial row                              
+PASS  money functions work after rollback                            
+PASS  migration can be re-applied after a rollback                   
+
+83 tests, 83 passed, 0 failed
+
+[exited with code 0]

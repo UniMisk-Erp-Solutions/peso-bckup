@@ -1,6 +1,6 @@
 # DOC-083 — Sensitive Local Data Policy
 
-**Last updated:** 2026-08-03
+**Last updated:** 2026-12-07
 **Status:** deployed
 **Related:** [DOC-082](./security-sweep-and-merge-readiness-2026-08-02.md), [CLAUDE.md](../CLAUDE.md), [clone instructions](./post-history-rewrite-clone-instructions.md)
 
@@ -165,6 +165,20 @@ original file into this history, and it has no legitimate use here.
 
 ---
 
+## 4b. Server-side secrets of the integrity verifier (PesoBackup host)
+
+Never copy any of these into the repository, a ticket or a chat ([DOC-169](./financial-integrity-ledger.md)).
+
+| Item | Location | Note |
+|---|---|---|
+| Ed25519 signing key | `/etc/pesowise-integrity/ed25519.pem` (root, 0600) | Only the public key is documented |
+| Verifier state and findings | `/var/lib/pesowise-integrity/` (root) | Findings hold record ids, no amounts |
+| Database backups | `/var/lib/pesowise-integrity-backup/` (root, 0600) | Full data, including user accounts |
+
+The storage service key is read from the running container at run time and is not stored.
+
+---
+
 ## 5. Who may supply the file, and disposal
 
 Only someone already authorized to access that employee data in the source
@@ -251,3 +265,4 @@ credential reset to values outside the original scheme would resolve it.
 |------|-----|--------|-------|
 | 2026-08-03 | 1.0 | Agent | Created with the authorized sensitive-data removal and history rewrite. Documents why the employee TSV is absent and must not be restored, the six other paths removed with it, the real DB password literal scrubbed from two post-restore scripts, the runtime `--input` contract and its validation rules, the ignored `.local-sensitive-data/` directory, the synthetic template, the `npm run security:secrets` scanner, the `git add -f` prohibition, disposal expectations, and the owner-accepted residual account risk. Names no person, password, formula or credential. |
 | 2026-09-01 | 1.1 | Agent | Added §4a covering full database backups, a new class of local sensitive artifact: `.local-sensitive-data/db-backups/<date>/` now holds gzipped `pg_dump` output for the backup instance. Records the two-file layout (database + cluster globals, the latter carrying role passwords), the checksum/manifest requirement, that storage bucket blobs are excluded by construction while `storage.objects` metadata is retained, that dumps come from the backup instance rather than Production absent owner authorization, that restores are destructive (`--clean --if-exists`), and that stale dated folders must be deleted rather than left to accumulate. Names no person, credential or record. |
+| 2026-12-07 | 1.2 | Agent | Added §4b: integrity verifier signing key, state and backups on the PesoBackup server. |
