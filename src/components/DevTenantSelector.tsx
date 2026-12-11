@@ -35,6 +35,7 @@ export function DevTenantSelector({ onTenantChange }: DevTenantSelectorProps) {
   const [orgs, setOrgs] = useState<DevTenantOrgOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [listRestricted, setListRestricted] = useState(false);
   const [manualSubdomain, setManualSubdomain] = useState("");
   const [selected, setSelected] = useState<string>(() => {
     const override = getDevTenantSubdomainOverride();
@@ -48,9 +49,17 @@ export function DevTenantSelector({ onTenantChange }: DevTenantSelectorProps) {
   const loadOrgs = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
+    setListRestricted(false);
     try {
       const { data, error } = await supabase.rpc("list_organizations_for_dev_login");
       if (error) {
+        // 42501 = permission denied. Expected on hardened servers (DOC-167): the
+        // customer list is not readable from a browser, so offer manual entry.
+        if (error.code === "42501") {
+          setListRestricted(true);
+          setOrgs([]);
+          return;
+        }
         const msg = error.message || "Failed to load organizations";
         if (msg.includes("list_organizations_for_dev_login")) {
           throw new Error(
@@ -123,26 +132,47 @@ export function DevTenantSelector({ onTenantChange }: DevTenantSelectorProps) {
           </p>
         ) : (
           <>
-            <Select value={selected} onValueChange={handleSelectChange} disabled={loading}>
-              <SelectTrigger id="dev-tenant-select" className="h-9 bg-background">
-                {loading ? (
-                  <span className="flex items-center gap-2 text-muted-foreground">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Loading tenants…
-                  </span>
-                ) : (
-                  <SelectValue placeholder="Choose tenant" />
-                )}
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={APEX_VALUE}>Apex (no tenant)</SelectItem>
-                {orgs.map((o) => (
-                  <SelectItem key={o.id} value={o.subdomain}>
-                    {o.name} ({o.subdomain})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {listRestricted ? (
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground leading-snug">
+                  This server keeps its organization list private. Type your organization&apos;s
+                  label below, or leave it empty to sign in without one.
+                </p>
+                {selected !== APEX_VALUE ? (
+                  <p className="text-xs">
+                    Current tenant: <span className="font-mono">{selected}</span>{" "}
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() => handleSelectChange(APEX_VALUE)}
+                    >
+                      Clear
+                    </button>
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <Select value={selected} onValueChange={handleSelectChange} disabled={loading}>
+                <SelectTrigger id="dev-tenant-select" className="h-9 bg-background">
+                  {loading ? (
+                    <span className="flex items-center gap-2 text-muted-foreground">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Loading tenants…
+                    </span>
+                  ) : (
+                    <SelectValue placeholder="Choose tenant" />
+                  )}
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={APEX_VALUE}>Apex (no tenant)</SelectItem>
+                  {orgs.map((o) => (
+                    <SelectItem key={o.id} value={o.subdomain}>
+                      {o.name} ({o.subdomain})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             {loadError ? (
               <p className="text-xs text-destructive leading-snug">{loadError}</p>
             ) : null}
@@ -165,16 +195,18 @@ export function DevTenantSelector({ onTenantChange }: DevTenantSelectorProps) {
                 </div>
               </div>
             ) : null}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-xs"
-              onClick={() => void loadOrgs()}
-              disabled={loading}
-            >
-              Refresh list
-            </Button>
+            {listRestricted ? null : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => void loadOrgs()}
+                disabled={loading}
+              >
+                Refresh list
+              </Button>
+            )}
           </>
         )}
         <p className="text-[11px] text-muted-foreground leading-snug">
