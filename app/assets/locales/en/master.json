@@ -1,0 +1,28 @@
+{
+  "title": "Master Admin",
+  "organizations": "Organizations",
+  "tenantSubdomain": "Tenant subdomain",
+  "features": {
+    "employeeIdLogin": "Employee ID login (tenant subdomain only)",
+    "userEmailAuto": "Auto-generate user emails (vs manual entry)",
+    "managerCorrections": "Allow manager/admin to correct employee expenses (audit trail)",
+    "batchEntry": "Allow batch expense entry (submit multiple expenses in one wizard)",
+    "conditionalDropdown": "Conditional dropdown fields per option",
+    "nestedConditional": "Nested conditional dropdown chains",
+    "teamsEnabled": "Teams (org structure & My Teams dashboard)",
+    "approvalHierarchy": "Approval hierarchy (multi-tier review)",
+    "hierarchyTeamLeader": "Team leader tier",
+    "hierarchyExecutive": "Executive tier",
+    "dailyProjectExpenseReport": "Daily project expense report (employee × project per day)",
+    "transferRecipientAcceptance": "Transfer recipient acceptance (pending offers before credit)",
+    "cashierAccountantMode": "Cashier accountant mode (read-only reports for designated cashiers)",
+    "baseFieldInputCustomization": "Customizable base field inputs (change text/number/dropdown in form builder)",
+    "userActivityInsights": "User Activity Insights (track visible app activity, last seen, inactivity trends)",
+    "employeeTransferHistory": "Employee Balance History (employees can view balance credits recorded to their account)",
+    "historicalBalanceV2": "Historical Balance (Opening Balance, Balance Update, Tally import) -- requires backend update",
+    "expenseFieldMemory": "Expense Field Memory (recently-used title/destination/purpose suggestions per employee)",
+    "expenseDateLocking": "Expense Date Locking (admins can block submissions for selected dates/months/ranges)",
+    "tallyIntegration": "Tally Integration (sync reports to TallyPrime and import employee payments from Tally; needs the Tally connector)",
+    "orgBlocked": "Block Organization (when ON, users of this organization cannot use PesoWise and see your message)"
+  }
+}

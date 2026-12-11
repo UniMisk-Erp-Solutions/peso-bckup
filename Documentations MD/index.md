@@ -1,6 +1,6 @@
 # Pesowise — Documentation Index
 
-**Index last updated:** 2026-12-08 (registered DOC-169 financial integrity ledger, PesoBackup)
+**Index last updated:** 2026-12-11 (registered DOC-172 employee Android app)  
 **Maintainer rule:** [`.cursor/rules/feature-documentation.mdc`](../.cursor/rules/feature-documentation.mdc) (Cursor) · [`CLAUDE.md`](../CLAUDE.md) (Claude Code)
 **New docs folder:** `Documentations MD/` (canonical for all new and updated feature docs)
 **Legacy folder:** `docs/` (older files — migrate here when you touch that feature)
@@ -176,6 +176,8 @@
 | DOC-167 | Security hardening after 2026-11-26 pentest | [`security-hardening-pentest-2026-11.md`](./security-hardening-pentest-2026-11.md) | 2026-11-27 | in progress | Rev 2.0: detailed before/attack-path/after for backup (F1–F13); captcha + health + F8 accepted; CF rate limits deferred; production pending. |
 | DOC-168 | Cloudflare rate limiting + login CAPTCHA | [`cloudflare-rate-limiting-and-login-captcha.md`](./cloudflare-rate-limiting-and-login-captcha.md) | 2026-11-27 | in progress | Frontend Turnstile + GoTrue captcha done on backup; Cloudflare WAF rate rules still pending owner. |
 | DOC-169 | Financial integrity ledger (tamper detection) | [`financial-integrity-ledger.md`](./financial-integrity-ledger.md) | 2026-12-08 | deployed | Hash-chained append-only ledger on financial tables, external Ed25519-signing verifier, receipt fingerprints, alerts. PesoBackup only. |
+| DOC-171 | Local dev tenant picker on hardened servers | [`dev-tenant-picker-private-org-list.md`](./dev-tenant-picker-private-org-list.md) | 2026-12-10 | in progress | Dev-only picker offers manual entry instead of a "function missing" error when the org list is private. No server change. |
+| DOC-172 | PesoWise Employee Android app (Flutter) | [`employee-flutter-app.md`](./employee-flutter-app.md) | 2026-12-11 | in progress | Employee portal as an Android app in `app/`, same database; sign-in with CAPTCHA; not released to employees yet. |
 | DOC-163 | Automatic PesoWise website restore from Hasto | [`hasto-ip-and-pesowise-backup-site-sync.md`](./hasto-ip-and-pesowise-backup-site-sync.md) | 2026-11-16 | deployed | Additive restore added 323,376 rows and 9,423 files; exact 48-hour timer enabled; Hasto is at .20; Resend emails alert on restore failures and warnings. |
 | DOC-164 | PesoWise × Tally Hindi Instagram Reel (HyperFrames video) | [`pesowise-tally-hindi-reel-video.md`](./pesowise-tally-hindi-reel-video.md) | 2026-11-17 | in progress | 25.2 s 1080×1920 Hindi reel built from the real PesoWise components with fictional data; verified Tally claims (export one click; import = Sync now; employee payments only; connector + open Tally required); project in `video/pesowise-tally-reel/`, no app changes. |
 | DOC-162 | Website startup performance (load rarely-used pages on demand) | [`website-startup-performance.md`](./website-startup-performance.md) | 2026-11-16 | in progress | Startup download -31% (gzip) by lazy-loading marketing/legal pages, rarely used app pages, Review (EngineerReview) and the maintenance admin screens; no feature or behaviour change; not deployed. |
@@ -208,6 +210,18 @@
 ---
 
 ## Per-document revision logs
+
+### DOC-172 — Employee Android app
+
+| Date | Revision | Notes |
+|------|----------|-------|
+| 2026-12-11 | 1.0 | First committed version of the app. |
+
+### DOC-171 — Local dev tenant picker on hardened servers
+
+| Date | Revision | Notes |
+|------|----------|-------|
+| 2026-12-10 | 1.0 | Private organization list handled; tests added. |
 
 ### DOC-169 — Financial integrity ledger
 
@@ -414,6 +428,8 @@
 | 2026-11-27 | DOC-167 rev 1.4: pentest account cleanup done on the backup database; backup signup switch pending in Coolify (owner). | Claude Code |
 | 2026-11-27 | DOC-167 rev 1.5: backup signup closed and verified (Coolify redeploy blocked by missing `minio/mc` image; auth service recreated alone). | Claude Code |
 |------|--------|-----|
+| 2026-12-11 | Registered DOC-172 (employee Android app). Next ID: DOC-173. | Claude Code |
+| 2026-12-10 | Registered DOC-171 (local dev tenant picker handles the private organization list). Next ID: DOC-172. | Claude Code |
 | 2026-12-08 | Registered DOC-169 (financial integrity ledger, PesoBackup). DOC-170 is reserved. Next ID: DOC-171. | Agent |
 | 2026-11-23 | Registered DOC-166 (selected expenses total amount in All Expenses bulk bar; frontend only, no migration). Next ID: DOC-167. | Claude Code |
 | 2026-11-18 | DOC-165 rev 1.7: Features tab category headings bold and highlighted (styling only). No new ID. | Claude Code |
